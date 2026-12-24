@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # 当前脚本版本号
-VERSION='1.1.9 (2026.11.15)'
+VERSION='1.1.10 (2026.12.24)'
 
 # 各变量默认值，Github 反代加速代理，第一个为空相当于直连
 GITHUB_PROXY=('' 'https://ghproxy.lvedong.eu.org/' 'https://accel.cloudflare.nyc.mn/')
@@ -9,11 +9,10 @@ WS_PATH_DEFAULT='sba'
 WORK_DIR='/etc/sba'
 TEMP_DIR='/tmp/sba'
 TLS_SERVER=addons.mozilla.org
-CDN_DOMAIN=("skk.moe" "ip.sb" "time.is" "cfip.xxxxxxxx.tk" "bestcf.top" "cdn.2020111.xyz" "xn--b6gac.eu.org" "cf.090227.xyz")
+CDN_DOMAIN=("openai.com" "staticdelivery.nexusmods.com" "www.shopify.com" "cdn.204910.best" "xin.usfox.qzz.io" "saas.sin.fan" "nrt.xxxxxxxx.nyc.mn" "cf.877771.xyz" "nrtcfdns.zone.id" "cloudflare-ip.mofashi.ltd" "cfyx.aliyun.20237737.xyz")
 SUBSCRIBE_TEMPLATE="https://raw.githubusercontent.com/fscarmen/client_template/main"
 NGINX_PORT='3010'
 METRICS_PORT='3014'
-DEFAULT_NEWEST_VERSION='1.15.0-alpha.13'
 IP_API_NODES=('https://ip.cloudflare.now.cc' 'https://ip.cloudflare.nyc.mn')
 
 export DEBIAN_FRONTEND=noninteractive
@@ -24,8 +23,8 @@ mkdir -p $TEMP_DIR
 
 E[0]="Language:\n 1. English (default) \n 2. 简体中文"
 C[0]="${E[0]}"
-E[1]="1. Fix occasional empty version detection when checking for sing-box updates, which could abort installation or upgrade; the version is now read from the lightweight releases.atom feed first, with the GitHub API and DEFAULT_NEWEST_VERSION as fallbacks, so an empty version no longer aborts install or upgrade; 2. Enable readline line editing on interactive inputs: ← / → move the cursor, Home / End and Ctrl+A / Ctrl+E jump to line start / end, Ctrl+W deletes the previous word, Ctrl+U clears to line start, Ctrl+K deletes to line end, Ctrl+Y undoes the last deletion, Ctrl+L clears the screen; editing keys are no longer inserted into the value; 3. Make the uninstall path fully offline: [sb -u] no longer runs CDN detection, so it completes immediately on hosts that cannot reach GitHub; 4. update GitHub proxy CDN endpoints"
-C[1]="1. 修复检测 sing-box 更新时偶尔取不到最新版本号、导致安装或升级中断的问题；改为优先从体积很小的 releases.atom 获取，github api 与 DEFAULT_NEWEST_VERSION 作为兜底，取不到版本号导致安装或升级中断的问题不再发生; 2. 交互输入启用 readline 行编辑：← / → 移动光标，Home / End 与 Ctrl+A / Ctrl+E 跳到行首 / 行尾，Ctrl+W 删除光标前一个词，Ctrl+U 清空到行首，Ctrl+K 删除到行尾，Ctrl+Y 撤销上一次删除，Ctrl+L 清屏；方向键等编辑键不再被当作内容插入输入值; 3. 卸载流程完全离线化：[sb -u] 不再执行 CDN 探测，GitHub 不可达时也能立即完成卸载; 4. 更换 GitHub 代理与 CDN 加速节点"
+E[1]="1. Quick tunnel domain watcher: for ad-hoc (trycloudflare.com) tunnels, the argo daemon now runs a built-in watcher that detects the domain change after a cloudflared restart and refreshes the subscription automatically (sb -n) within 30s, no manual action needed; the watcher lifecycle follows the argo service and is removed when switching to token/Json tunnels; existing installs using a quick tunnel need a reinstall to get the feature; 2. Subscription URL rules: only token/Json tunnels use https://<fixed domain>, all other cases fall back to http://IP:port (nginx now listens on all interfaces for direct access)"
+C[1]="1. 临时隧道域名守护：临时隧道（trycloudflare.com）在 argo 守护内嵌 watch，cloudflared 重启导致域名变化后 30 秒内自动刷新订阅（sb -n），无需手动干预；watch 跟随 argo 服务开停，切换到 Token/Json 隧道后自动移除；旧版本使用临时隧道的用户需重装以获得该功能; 2. 订阅 URL 规则：仅 Token/Json 固定隧道使用 https://固定域名，其余一律 http://IP:端口（nginx 已改为监听所有网卡，支持直连访问）"
 E[2]="Project to create Argo tunnels and Sing-box specifically for VPS, detailed:[https://github.com/fscarmen/sba]\n Features:\n\t • Allows the creation of Argo tunnels via Token, Json and ad hoc methods. User can easily obtain the json at https://fscarmen.cloudflare.now.cc .\n\t • Extremely fast installation method, saving users time.\n\t • Support system: Ubuntu, Debian, CentOS, Alpine and Arch Linux 3.\n\t • Support architecture: AMD,ARM and s390x\n"
 C[2]="本项目专为 VPS 添加 Argo 隧道及 Sing-Box,详细说明: [https://github.com/fscarmen/sba]\n 脚本特点:\n\t • 允许通过 Token, Json 及 临时方式来创建 Argo 隧道,用户通过以下网站轻松获取 json: https://fscarmen.cloudflare.now.cc\n\t • 极速安装方式,大大节省用户时间\n\t • 智能判断操作系统: Ubuntu 、Debian 、CentOS 、Alpine 和 Arch Linux,请务必选择 LTS 系统\n\t • 支持硬件结构类型: AMD 和 ARM\n"
 E[3]="Input errors up to 5 times.The script is aborted."
@@ -142,8 +141,8 @@ E[58]="Install ArgoX scripts (argo + xray) [https://github.com/fscarmen/argox]"
 C[58]="安装 ArgoX 脚本 (argo + xray) [https://github.com/fscarmen/argox]"
 E[59]="To uninstall Nginx press [y], it is not uninstalled by default:"
 C[59]="如要卸载 Nginx 请按 [y]，默认不卸载:"
-E[60]="Quicktunnel domain can be obtained from: http://\${SERVER_IP_1}:\${METRICS_PORT}/quicktunnel"
-C[60]="临时隧道域名可以从以下网站获取: http://\${SERVER_IP_1}:\${METRICS_PORT}/quicktunnel"
+E[84]="API execution failed. Response: \$RESPONSE"
+C[84]="执行 API 失败，返回: \$RESPONSE"
 E[61]="For nodes using WebSocket, if the client core is sing-box, multiplexing can be enabled."
 C[61]="使用 WebSocket 的节点，如客户端内核是 sing-box，可开启多路复用"
 E[62]="Create shortcut [ sb ] successfully."
@@ -172,8 +171,8 @@ E[73]="CDN has been changed from \${CDN_NOW} to \${CDN_NEW}"
 C[73]="CDN 已从 \${CDN_NOW} 更改为 \${CDN_NEW}"
 E[74]="Quick install mode (sb -k)"
 C[74]="极速安装模式 (sb -l)"
-E[75]=""
-C[75]=""
+E[75]="API does not have enough permissions. Please check at https://dash.cloudflare.com/profile/api-tokens\n\n [*] Json: Users can easily obtain it through the following website: https://fscarmen.cloudflare.now.cc\n\n [*] Cloudflare API: Visit https://dash.cloudflare.com/profile/api-tokens > Create Token > Create Custom Token > Add the following permissions:\n - Account > Cloudflare One Connectors: cloudflared > Edit\n - Zone > DNS > Edit\n\n - Account Resources: Include > Required Account\n - Zone Resources: Include > Specific zone > Argo Root Domain"
+C[75]="API 没有足够权限，请在 https://dash.cloudflare.com/profile/api-tokens 检查 Token 权限配置\n\n [*] Token: 访问 https://dash.cloudflare.com/ ，Zero Trust > 网络 > 连接器 > 创建隧道 > 选择 Cloudflared\n\n [*] Json: 用户通过以下网站轻松获取: https://fscarmen.cloudflare.now.cc\n\n [*] Cloudflare API: 访问 https://dash.cloudflare.com/profile/api-tokens > 创建令牌 > 创建自定义令牌 > 添加以下权限:\n - 帐户 > Cloudflare One连接器: Cloudflared > 编辑\n - 区域 > DNS > 编辑\n\n - 帐户资源: 包括 > 所需账户\n - 区域资源: 包括 > 特定区域 > 所需域名"
 E[76]="Please enter [Token, Json, API] value:"
 C[76]="请输入 [Token, Json, API] 的值:"
 E[77]="Change preferred domain or IP (sb -d)"
@@ -190,10 +189,6 @@ E[82]="Network request URL structure is wrong. Missing Zone ID"
 C[82]="网络请求地址（URL）结构不对，缺少 Zone ID"
 E[83]="Token zone resource failed. The tunnel root domain and the authorized domain of the token are inconsistent. Please go to https://dash.cloudflare.com/profile/api-tokens to re-authorize."
 C[83]="Token 区域资源获取失败，隧道的根域名和 Token 授权的域名不一致，请到 https://dash.cloudflare.com/profile/api-tokens 检查"
-E[84]="API execution failed. Response: \$RESPONSE"
-C[84]="执行 API 失败，返回: \$RESPONSE"
-E[85]="API does not have enough permissions. Please check at https://dash.cloudflare.com/profile/api-tokens\n\n [*] Json: Users can easily obtain it through the following website: https://fscarmen.cloudflare.now.cc\n\n [*] Cloudflare API: Visit https://dash.cloudflare.com/profile/api-tokens > Create Token > Create Custom Token > Add the following permissions:\n - Account > Cloudflare One Connectors: cloudflared > Edit\n - Zone > DNS > Edit\n\n - Account Resources: Include > Required Account\n - Zone Resources: Include > Specific zone > Argo Root Domain"
-C[85]="API 没有足够权限，请在 https://dash.cloudflare.com/profile/api-tokens 检查 Token 权限配置\n\n [*] Token: 访问 https://dash.cloudflare.com/ ，Zero Trust > 网络 > 连接器 > 创建隧道 > 选择 Cloudflared\n\n [*] Json: 用户通过以下网站轻松获取: https://fscarmen.cloudflare.now.cc\n\n [*] Cloudflare API: 访问 https://dash.cloudflare.com/profile/api-tokens > 创建令牌 > 创建自定义令牌 > 添加以下权限:\n - 帐户 > Cloudflare One连接器: Cloudflared > 编辑\n - 区域 > DNS > 编辑\n\n - 帐户资源: 包括 > 所需账户\n - 区域资源: 包括 > 特定区域 > 所需域名"
 
 # 预处理：扫描 E/C 数组，把含 $ 的条目下标记录到关联数组，避免 text() 每次调用都启动 grep 子进程
 declare -A TEXT_NEEDS_EVAL
@@ -260,11 +255,11 @@ create_argo_tunnel() {
     elif grep -q 'check_zone_id' <<< "$CHECK_ZONE_ID" && grep -q '"count":0,' <<< "$RESPONSE"; then
       warning " $(text 83) " && sleep 2 && return 4
     elif grep -q '"code":10000,' <<< "$RESPONSE"; then
-      warning " $(text 85) " && sleep 2 && return 1
+      warning " $(text 75) " && sleep 2 && return 1
     elif grep -q '"success":true' <<< "$RESPONSE"; then
       return 0
     else
-      warning " $(text 84) " && sleep 2 && return 5
+      warning " $(text 60) " && sleep 2 && return 5
     fi
   }
 
@@ -436,7 +431,7 @@ check_chatgpt() {
   local CHECK_STACK=-$1
   local UA_BROWSER="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36"
   local UA_SEC_CH_UA='"Google Chrome";v="125", "Chromium";v="125", "Not.A/Brand";v="24"'
-  wget --help | grep -q '\-\-ciphers' && local IS_CIPHERS=is_ciphers
+  wget --help | grep -qe '--ciphers' && local IS_CIPHERS=is_ciphers
 
   # 首先检查API访问
   local CHECK_RESULT1=$(wget --timeout=2 --tries=2 --retry-connrefused --waitretry=5 ${CHECK_STACK} -qO- --content-on-error --header='authority: api.openai.com' --header='accept: */*' --header='accept-language: en-US,en;q=0.9' --header='authorization: Bearer null' --header='content-type: application/json' --header='origin: https://platform.openai.com' --header='referer: https://platform.openai.com/' --header="sec-ch-ua: ${UA_SEC_CH_UA}" --header='sec-ch-ua-mobile: ?0' --header='sec-ch-ua-platform: "Windows"' --header='sec-fetch-dest: empty' --header='sec-fetch-mode: cors' --header='sec-fetch-site: same-site' --user-agent="${UA_BROWSER}" 'https://api.openai.com/compliance/cookie_requirements')
@@ -533,6 +528,8 @@ check_install() {
   [[ ${STATUS[1]} = "$(text 26)" ]] && [ ! -s $WORK_DIR/sing-box ] && [ "$IS_UNINSTALL" != 'is_uninstall' ] &&
   {
     local SING_BOX_LATEST=$(get_sing_box_version)
+    # 全部源都拿不到版本号时退出，避免空版本拼出 404 URL 空转
+    [ -n "$SING_BOX_LATEST" ] || { local APP=Sing-box && error "\n $(text 48) "; }
     # 直接使用文件路径，避免引入过多变量；有 gzip 则快速预校验，没有也不强制安装，由 tar 解压退出码兜底
     local SB_URL
     for TRY in 1 2 3; do
@@ -581,11 +578,11 @@ cmd_systemctl() {
       rc-update add $APP default >/dev/null 2>&1
     elif [ "$IS_CENTOS" = 'CentOS7' ]; then
       systemctl daemon-reload
-      systemctl enable --now $APP
+      systemctl enable --now $APP >/dev/null 2>&1
       [[ "$APP" = 'sing-box' && "$IS_NGINX" = 'is_nginx' ]] && [ -s $WORK_DIR/nginx.conf ] && { nginx_run; firewall_configuration open; }
     else
       systemctl daemon-reload
-      systemctl enable --now $APP
+      systemctl enable --now $APP >/dev/null 2>&1
     fi
 
   elif [ "$ENABLE_DISABLE" = 'disable' ]; then
@@ -595,10 +592,10 @@ cmd_systemctl() {
       # 从开机启动中移除
       rc-update del $APP default >/dev/null 2>&1
     elif [ "$IS_CENTOS" = 'CentOS7' ]; then
-      systemctl disable --now $APP
+      systemctl disable --now $APP >/dev/null 2>&1
       [[ "$APP" = 'sing-box' && "$IS_NGINX" = 'is_nginx' ]] && [ -s $WORK_DIR/nginx.conf ] && { nginx_stop; firewall_configuration close; }
     else
-      systemctl disable --now $APP
+      systemctl disable --now $APP >/dev/null 2>&1
     fi
   elif [ "$ENABLE_DISABLE" = 'status' ]; then
     if [ "$SYSTEM" = 'Alpine' ]; then
@@ -725,21 +722,19 @@ check_system_ip() {
   rm -f $TEMP_DIR/ip6.json
 }
 
-# 获取 sing-box 最新版本
+# 获取 sing-box 最新版本：force_version → releases.atom → GitHub API，全部失败输出空串由调用方处理
 get_sing_box_version() {
-  local FORCE_VERSION RESULT_VERSION
+  local RESULT_VERSION
   # FORCE_VERSION 用于在 sing-box 某个主程序出现 bug 时，强制为指定版本，以防止运行出错
-  FORCE_VERSION=$(wget --no-check-certificate --tries=2 --timeout=3 -qO- "${GH_PROXY}https://raw.githubusercontent.com/fscarmen/sing-box/refs/heads/main/force_version" 2>&1 | sed 's/^[vV]//g; s/\r//g')
-  if grep -q '.' <<< "$FORCE_VERSION"; then
-    RESULT_VERSION="$FORCE_VERSION"
-  else
-    # 取最新版本（含 alpha / beta / rc 等预发布版）：releases.atom → 失败则 GitHub API → 仍失败则 DEFAULT_NEWEST_VERSION
-    RESULT_VERSION=$(wget --no-check-certificate --tries=2 --timeout=3 -qO- "${GH_PROXY}https://github.com/SagerNet/sing-box/releases.atom" 2>&1 | sed -n '/alternate/ s#.*/tag/v\([^"]\+\)".*#\1#gp' | sort -Vr | sed -n '1p')
+  RESULT_VERSION=$(wget --no-check-certificate --tries=2 --timeout=3 -qO- "${GH_PROXY}https://raw.githubusercontent.com/fscarmen/sing-box/refs/heads/main/force_version" 2>&1 | sed 's/^[vV]//g; s/\r//g')
+  if ! grep -q '.' <<< "$RESULT_VERSION"; then
+    # 取最新版本（含 alpha / beta / rc 等预发布版）：releases.atom → 失败则 GitHub API；
+    # 不绑定 v 前缀，字符集白名单过滤，取版本序最大值
+    RESULT_VERSION=$(wget --no-check-certificate --tries=2 --timeout=3 -qO- "${GH_PROXY}https://github.com/SagerNet/sing-box/releases.atom" 2>&1 | awk -F 'releases/tag/' '
+      { for (i = 2; i <= NF; i++) { split($i, p, "\""); v = p[1]; sub(/^[vV]/, "", v); if (v ~ /^[0-9]/ && v !~ /[^0-9A-Za-z.+_-]/) print v } }' | sort -Vr | sed -n '1p')
 
-    if grep -q '^$' <<< "$RESULT_VERSION"; then
-      RESULT_VERSION=$(wget --no-check-certificate --tries=2 --timeout=3 -qO- "${GH_PROXY}https://api.github.com/repos/SagerNet/sing-box/releases" 2>&1 | awk -F '["v]' '/"tag_name"/ {print $5}' | sort -Vr | sed -n '1p')
-      grep -q '^$' <<< "$RESULT_VERSION" && RESULT_VERSION="$DEFAULT_NEWEST_VERSION"
-    fi
+    [ -z "$RESULT_VERSION" ] && RESULT_VERSION=$(wget --no-check-certificate --tries=2 --timeout=3 -qO- "${GH_PROXY}https://api.github.com/repos/SagerNet/sing-box/releases" 2>&1 | awk -F '"tag_name": *"' '
+      { for (i = 2; i <= NF; i++) { split($i, p, "\""); v = p[1]; sub(/^[vV]/, "", v); if (v ~ /^[0-9]/ && v !~ /[^0-9A-Za-z.+_-]/) print v } }' | sort -Vr | sed -n '1p')
   fi
   echo "$RESULT_VERSION"
 }
@@ -883,7 +878,7 @@ sing_box_variable() {
     if ! grep -q 'noninteractive_install' <<< "$NONINTERACTIVE_INSTALL"; then
       echo ""
       for c in "${!CDN_DOMAIN[@]}"; do
-        hint " $[c+1]. ${CDN_DOMAIN[c]} "
+        hint " $(printf '%2d.' $(( c+1 ))) ${CDN_DOMAIN[c]} "
       done
 
       reading "\n (4/7) $(text 42) " CUSTOM_CDN
@@ -979,7 +974,7 @@ check_dependencies() {
 # 处理防火墙规则
 firewall_configuration() {
   local LISTEN_PORT=$(awk -F [:,] '/"listen_port"/{print $2; exit}' $WORK_DIR/sing-box-conf/inbound.json)
-  local GET_NGINX_PORT=$(sed -n 's/.*listen 127.0.0.1:\([0-9]\+\).*/\1/gp' $WORK_DIR/nginx.conf)
+  local GET_NGINX_PORT=$(sed -n 's/.*listen[[:space:]]\+\(127\.0\.0\.1:\)\?\([0-9]\+\).*/\2/gp' $WORK_DIR/nginx.conf | head -n 1)
   if grep -q "open" <<< "$1"; then
     firewall-cmd --zone=public --add-port=${LISTEN_PORT}/tcp --add-port=${GET_NGINX_PORT}/tcp --permanent >/dev/null 2>&1
   elif grep -q "close" <<< "$1"; then
@@ -1051,7 +1046,8 @@ http {
 
   # Nginx 1.25.0 及以上版本支持 http2 on; 指令
   NGINX_CONF+="
-    listen 127.0.0.1:${NGINX_PORT}; # sing-box backend
+    listen ${NGINX_PORT}; # ipv4
+    listen [::]:${NGINX_PORT}; # ipv6
 
     server_name localhost;
 
@@ -1129,6 +1125,78 @@ ingress:
   - service: http_status:404
 EOF
 }
+
+# 临时隧道域名 watch 注入（本项目必有 argo，直接注入）；PID 变 = 域名变，运行期纯本地比对
+# 零网络；首轮比对 list 基准防重启后漏刷；切固定隧道后 change_argo 调本函数移除与清残留
+argo_watch_sync() {
+  [ -s "${ARGO_DAEMON_FILE}" ] || return 0
+  local HAS_URL=0
+  grep -qs -- '--url' "${ARGO_DAEMON_FILE}" && HAS_URL=1
+  if [ "$HAS_URL" = 1 ]; then
+  cat > ${WORK_DIR}/argo-watch.sh << EOF
+#!/bin/sh
+# Argo quick tunnel domain watch (auto-generated by sb, do not edit)
+
+WORK_DIR='${WORK_DIR}'
+REFRESH_CMD='/usr/bin/sb -n'
+
+run_watch() {
+while :; do
+  sleep 30
+  PID=\$(ps -eo pid,args | awk -v d="\$WORK_DIR" '\$0 ~ d"/cloudflared" && \$0 ~ /--url/ {print \$1; exit}')
+  if [ -z "\$INITED" ]; then
+    # 首轮：比对 list 基准与实时域名，不同则 -n
+    INITED=1; PREV_PID=\$PID
+    if [ -n "\$PID" ]; then
+      ADDR=\$(ss -nltp 2>/dev/null | awk -v p="\$PID" '\$0 ~ "pid="p"," {print \$4; exit}')
+      ADDR=\$(printf '%s' "\$ADDR" | sed 's/^\\*:/127.0.0.1:/; s/^0\\.0\\.0\\.0:/127.0.0.1:/; s/^\\[::\\]:/127.0.0.1:/; s/^\\[::1\\]:/127.0.0.1:/')
+      CUR=\$(wget -T 3 -t 1 -qO- "http://\$ADDR/quicktunnel" 2>/dev/null | awk -F '"' '{print \$4}')
+      LIST_D=\$(grep -o '[a-zA-Z0-9-]*\\.trycloudflare\\.com' \${WORK_DIR}/list 2>/dev/null | head -n 1)
+      [ -n "\$LIST_D" ] && [ -n "\$CUR" ] && [ "\$LIST_D" != "\$CUR" ] && \$REFRESH_CMD >/dev/null 2>&1 </dev/null
+    fi
+  elif [ -n "\$PID" ] && [ "\$PID" != "\$PREV_PID" ]; then
+    # 换 PID：新域名已就绪，刷新一次
+    PREV_PID=\$PID
+    \$REFRESH_CMD >/dev/null 2>&1 </dev/null
+  elif [ -z "\$PID" ] && [ -n "\$PREV_PID" ]; then
+    # 进程死亡：清基准，等新 PID 触发
+    PREV_PID=''
+  fi
+done
+}
+
+# systemd 后台派生后即退随 cgroup 回收；OpenRC 由 start_post 后台化写 pidfile
+case "\$1" in
+systemd ) run_watch >/dev/null 2>&1 </dev/null & ;;
+* ) run_watch ;;
+esac
+EOF
+  chmod +x ${WORK_DIR}/argo-watch.sh
+  fi
+  if [ "$SYSTEM" = 'Alpine' ]; then
+    sed -i '/^start_post()/,/^}/d' "${ARGO_DAEMON_FILE}"
+    if [ "$HAS_URL" = 1 ]; then
+    cat >> "${ARGO_DAEMON_FILE}" << EOF
+
+start_post() {
+  /bin/sh ${WORK_DIR}/argo-watch.sh openrc >/dev/null 2>&1 &
+  echo \$! > /run/argo-watch.pid
+}
+EOF
+    fi
+  else
+    sed -i '/^ExecStartPost=/d' "${ARGO_DAEMON_FILE}"
+    [ "$HAS_URL" = 1 ] && sed -i "/^ExecStart=/a ExecStartPost=/bin/sh ${WORK_DIR}/argo-watch.sh systemd" "${ARGO_DAEMON_FILE}"
+    systemctl daemon-reload
+  fi
+  # 固定隧道时清残留 watch 进程与脚本（sync 可能在服务运行中被调用，删行杀不到已启动的进程）
+  if [ "$HAS_URL" != 1 ]; then
+    local WATCH_PID=$(ps -eo pid,args | awk -v f="${WORK_DIR}/argo-watch.sh" '$0 ~ f && $0 !~ /awk/ {print $1}')
+    [ -n "$WATCH_PID" ] && kill $WATCH_PID 2>/dev/null
+    rm -f /run/argo-watch.pid ${WORK_DIR}/argo-watch.sh
+  fi
+}
+argo_watch_sync
 
 # 安装 sba 主程序
 install_sba() {
@@ -1247,6 +1315,7 @@ WantedBy=multi-user.target"
 
     echo "$ARGO_SERVER" > ${ARGO_DAEMON_FILE}
   fi
+
 
   # Sing-box 生成守护进程文件
   if [ "$SYSTEM" = 'Alpine' ]; then
@@ -1506,10 +1575,6 @@ EOF
                 "address": "engage.cloudflareclient.com",
                 "port": 2408,
                 "public_key": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-                "allowed_ips": [
-                  "0.0.0.0/0",
-                  "::/0"
-                ],
                 "reserved": [
                     ${WARP_RESERVED[1]},
                     ${WARP_RESERVED[2]},
@@ -1683,8 +1748,12 @@ export_list() {
     SERVER_IP_2="$SERVER_IP"
   fi
 
-  # 若为临时隧道，处理查询方法
-  grep -qs 'metrics.*url' ${ARGO_DAEMON_FILE} && QUICK_TUNNEL_URL=$(text 60)
+  # 订阅 URL 策略：仅固定隧道（token/json）用 https+固定域名；临时隧道/其余回退 http://IP:端口
+  if grep -qsE -- '--token |--config ' "${ARGO_DAEMON_FILE}"; then
+    SUBSCRIBE_ADDRESS="https://$ARGO_DOMAIN"
+  else
+    SUBSCRIBE_ADDRESS="http://${SERVER_IP_1}:${NGINX_PORT}"
+  fi
 
   # 生成 vmess 文件
   VMESS="{ \"v\": \"2\", \"ps\": \"${NODE_NAME}-Vm\", \"add\": \"${SERVER}\", \"port\": \"443\", \"id\": \"${UUID}\", \"aid\": \"0\", \"scy\": \"aes-128-gcm\", \"net\": \"ws\", \"type\": \"none\", \"host\": \"${ARGO_DOMAIN}\", \"path\": \"/${WS_PATH}-vm?ed=2560\", \"tls\": \"tls\", \"sni\": \"${ARGO_DOMAIN}\", \"alpn\": \"\" }"
@@ -1700,7 +1769,7 @@ export_list() {
   echo -n "${CLASH_SUBSCRIBE}" > $WORK_DIR/subscribe/proxies
 
   # 后台生成 clash 订阅配置文件
-  { wget --no-check-certificate -qO- --tries=3 --timeout=2 ${GH_PROXY}${SUBSCRIBE_TEMPLATE}/clash | sed "s#NODE_NAME#${NODE_NAME}#g; s#PROXY_PROVIDERS_URL#http://${ARGO_DOMAIN}/${UUID}/proxies#" > $WORK_DIR/subscribe/clash; } &>/dev/null
+  { wget --no-check-certificate -qO- --tries=3 --timeout=2 ${GH_PROXY}${SUBSCRIBE_TEMPLATE}/clash | sed "s#NODE_NAME#${NODE_NAME}#g; s#PROXY_PROVIDERS_URL#${SUBSCRIBE_ADDRESS}/${UUID}/proxies#" > $WORK_DIR/subscribe/clash; } &>/dev/null
 
   # 生成 ShadowRocket 订阅文件
   local SHADOWROCKET_SUBSCRIBE="vless://$(echo -n "auto:${UUID}@${SERVER_IP_2}:${REALITY_PORT}" | base64 -w0)?remarks=${NODE_NAME// /%20}%20vless-reality-vision&tls=1&peer=$TLS_SERVER&xtls=2&pbk=$REALITY_PUBLIC
@@ -1731,12 +1800,12 @@ trojan://${UUID}@${SERVER}:443?security=tls&sni=${ARGO_DOMAIN}&type=ws&host=${AR
   # 生成二维码 url 文件
   cat > $WORK_DIR/subscribe/qr << EOF
 $(text 68):
-https://${ARGO_DOMAIN}/${UUID}/auto
+${SUBSCRIBE_ADDRESS}/${UUID}/auto
 
 $(text 66) QRcode:
-https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://${ARGO_DOMAIN}/${UUID}/auto
+https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${SUBSCRIBE_ADDRESS}/${UUID}/auto
 
-$($WORK_DIR/qrencode "https://${ARGO_DOMAIN}/${UUID}/auto")
+$($WORK_DIR/qrencode "${SUBSCRIBE_ADDRESS}/${UUID}/auto")
 EOF
 
   # 生成客户端配置文件
@@ -1788,36 +1857,32 @@ $(hint "$(echo "{ \"outbounds\":[ ${OUTBOUND_REPLACE%,} ] }" | $WORK_DIR/jq)
 *******************************************
 
 $(info "Index:
-https://${ARGO_DOMAIN}/${UUID}/
+${SUBSCRIBE_ADDRESS}/${UUID}/
 
 QR code:
-https://${ARGO_DOMAIN}/${UUID}/qr
+${SUBSCRIBE_ADDRESS}/${UUID}/qr
 
 V2rayN / Nekoray $(text 66):
-https://${ARGO_DOMAIN}/${UUID}/base64")
+${SUBSCRIBE_ADDRESS}/${UUID}/base64")
 
 $(info "Clash $(text 66):
-https://${ARGO_DOMAIN}/${UUID}/clash
+${SUBSCRIBE_ADDRESS}/${UUID}/clash
 
 sing-box $(text 66):
-https://${ARGO_DOMAIN}/${UUID}/sing-box
+${SUBSCRIBE_ADDRESS}/${UUID}/sing-box
 
 ShadowRocket $(text 66):
-https://${ARGO_DOMAIN}/${UUID}/shadowrocket")
+${SUBSCRIBE_ADDRESS}/${UUID}/shadowrocket")
 
 *******************************************
 
 $(hint " $(text 68):
-https://${ARGO_DOMAIN}/${UUID}/auto
+${SUBSCRIBE_ADDRESS}/${UUID}/auto
 
  $(text 66) QRcode:
-https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://${ARGO_DOMAIN}/${UUID}/auto")
+https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${SUBSCRIBE_ADDRESS}/${UUID}/auto")
 
-$($WORK_DIR/qrencode https://${ARGO_DOMAIN}/${UUID}/auto)
-
-*******************************************
-
-$(info " ${QUICK_TUNNEL_URL} ")
+$($WORK_DIR/qrencode ${SUBSCRIBE_ADDRESS}/${UUID}/auto)
 EOF
 
   # 显示节点信息
@@ -1890,6 +1955,8 @@ change_argo() {
       exit 0
   esac
 
+  # 同步 watch（必须先于 enable argo，否则 unit 里旧 ExecStartPost 启动时又拉起一个 watch）
+  argo_watch_sync
   json_nginx
   cmd_systemctl enable argo
   export_list
@@ -1906,7 +1973,7 @@ change_cdn() {
   # 提示当前使用的 CDN 并让用户选择或输入新的 CDN
   hint "\n $(text 71) \n"
   for ((c=0; c<${#CDN_DOMAIN[@]}; c++)); do
-    hint " $[c+1]. ${CDN_DOMAIN[c]} "
+    hint " $(printf '%2d.' $(( c+1 ))) ${CDN_DOMAIN[c]} "
   done
   reading "\n $(text 72) " CDN_CHOOSE
 
